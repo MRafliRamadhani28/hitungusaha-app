@@ -1,0 +1,191 @@
+@import "tailwindcss";
+
+/* ============================================================
+   HitungUsaha — Design Tokens (arah 1a "Hangat Organik")
+   Source of truth: project/HitungUsaha Spesifikasi.dc.html
+   Tailwind v4 registers tokens via @theme (the successor to
+   tailwind.config). Nama warna = nama persis dari design plan.
+   ============================================================ */
+
+/* Dark mode uses class strategy (see feature #9). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* ---- Breakpoint: sidebar desktop muncul di >= 1000px (spesifikasi) ---- */
+  --breakpoint-desk: 1000px;
+
+  /* ---- Warna inti (design plan) ---- */
+  --color-daun: #256b43; /* Primer: CTA utama, header hasil, ruas bahan */
+  --color-daun-tua: #1e5737; /* Daun hover (gelapkan 8%) */
+  --color-kunyit: #f2b33d; /* Aksen: angka hasil, CTA sekunder, ruas tenaga */
+  --color-kunyit-tua: #e8a020; /* Kunyit hover / warning border */
+  --color-pekat: #1c3a2a; /* Teks utama (kontras 10.9:1 di Krem) */
+  --color-krem: #faf5ea; /* Latar halaman */
+  --color-jerami: #c9b98f; /* Netral tersier: ruas overhead, garis bantu */
+  --color-bata: #c9573b; /* Error / rugi — tidak pernah dekoratif */
+
+  /* ---- Susu & border kartu ---- */
+  --color-susu: #fffdf7; /* Latar kartu */
+  --color-garis: #e4dac4; /* Border kartu & input */
+  --color-garis-lembut: #f0e8d6; /* Divider dalam kartu */
+
+  /* ---- Turunan tint (latar status) ---- */
+  --color-mint: #e7f1ea; /* Sukses */
+  --color-mint-garis: #bcd8c6;
+  --color-madu: #fdf3dc; /* Tips / peringatan */
+  --color-madu-garis: #eed9a8;
+  --color-salmon: #fbe9e4; /* Error */
+  --color-salmon-garis: #e5b7a8;
+  --color-pasir: #efe6d2; /* Kontrol tak aktif */
+  --color-pasir-tua: #e7dcc2; /* Pasir hover */
+
+  /* ---- Teks sekunder ---- */
+  --color-teks-lembut: #4a5d50; /* Body sekunder di kartu */
+  --color-teks-samar: #8a9088; /* Label & hint */
+  --color-emas-teks: #946a0e; /* Angka untung di teks body */
+
+  /* ---- Teks di atas Daun (hijau muda) ---- */
+  --color-daun-teks: #a8c9b4;
+  --color-daun-teks-terang: #cfe3d6;
+
+  /* ---- Teks error/tips (gelap, di atas tint) ---- */
+  --color-bata-teks: #8a3b24;
+  --color-bata-teks-tua: #a6472e;
+  --color-madu-teks: #7a5b14;
+
+  /* ---- Tipografi (next/font menyuntik --font-*) ---- */
+  --font-display: var(--font-bricolage), system-ui, sans-serif;
+  --font-sans: var(--font-jakarta), system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+
+  /* ---- Spacing (basis 4) — 44px = tinggi sentuh minimum ---- */
+  --spacing-touch: 2.75rem; /* 44px */
+  --spacing-touch-lg: 3rem; /* 48px */
+
+  /* ---- Radius ---- */
+  --radius-input: 10px; /* input dalam kartu */
+  --radius-kartu-sm: 16px; /* kartu kecil */
+  --radius-kartu: 20px; /* kartu utama */
+  --radius-kartu-lg: 24px; /* kartu utama besar / hero */
+  --radius-pil: 999px; /* tombol, chip, badge */
+
+  /* ---- Shadow (selalu bernada hijau, bukan hitam) ---- */
+  --shadow-kartu: 0 8px 24px rgba(28, 58, 42, 0.08);
+  --shadow-sticky: 0 -8px 24px rgba(28, 58, 42, 0.06);
+  --shadow-toast: 0 12px 32px rgba(28, 58, 42, 0.16);
+
+  /* ---- Easing & durasi (catatan motion) ---- */
+  --ease-count: cubic-bezier(0.22, 1, 0.36, 1); /* count-up ease-out */
+  --ease-goey: cubic-bezier(0.34, 1.56, 0.64, 1); /* toast pil→blob */
+}
+
+/* Dark theme overrides (feature #9 — dikerjakan terakhir).
+   Menjaga peran warna sama; hanya latar & teks yang dibalik. */
+.dark {
+  --color-krem: #16241b;
+  --color-susu: #1c3226;
+  --color-garis: #2c4636;
+  --color-garis-lembut: #24402f;
+  --color-pekat: #eef4ef;
+  --color-teks-lembut: #b8ccc0;
+  --color-teks-samar: #8aa093;
+  --color-pasir: #2c4636;
+  --color-pasir-tua: #375340;
+  --color-mint: #1e4530;
+  --color-madu: #3d3016;
+  --color-madu-teks: #e8cf92;
+  --color-salmon: #4a2318;
+  --color-bata-teks: #f0b8a8;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  background: var(--color-krem);
+}
+
+body {
+  margin: 0;
+  background: var(--color-krem);
+  color: var(--color-pekat);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Focus state terlihat: outline 3px Kunyit offset 2 (aksesibilitas) */
+:where(input, button, select, textarea, a, [tabindex]):focus-visible {
+  outline: 3px solid var(--color-kunyit);
+  outline-offset: 2px;
+}
+
+/* Slider: accent Daun, track tinggi sentuh 28px */
+input[type="range"] {
+  accent-color: var(--color-daun);
+  height: 28px;
+  cursor: pointer;
+}
+
+/* Angka uang: tabular figures agar count-up tidak goyang */
+.font-mono {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Keyframes (catatan motion) ---- */
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes goeyIn {
+  0% {
+    transform: scale(0.55) translateY(14px);
+    border-radius: 999px;
+    opacity: 0;
+  }
+  55% {
+    transform: scale(1.05) translateY(-2px);
+    border-radius: 26px;
+    opacity: 1;
+  }
+  75% {
+    transform: scale(0.98) translateY(0);
+  }
+  100% {
+    transform: scale(1);
+    border-radius: 18px;
+    opacity: 1;
+  }
+}
+
+.animate-fade-up {
+  animation: fadeUp 0.35s ease-out;
+}
+
+/* Cetak: sembunyikan kontrol, ratakan latar untuk laporan PDF */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+  }
+}
+
+/* prefers-reduced-motion mematikan semua animasi & transisi */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

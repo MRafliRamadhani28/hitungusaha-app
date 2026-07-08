@@ -1,0 +1,155 @@
+// HitungUsaha — skema database
+// ATURAN SKEMA: semua nilai uang bertipe Int (Rupiah utuh, tanpa float);
+// persentase disimpan sebagai basis points (Int); relasi memakai
+// onDelete: Cascade; setiap query difilter userId dari sesi.
+//
+// Provider switch: SQLite untuk pengembangan lokal, PostgreSQL untuk
+// produksi. Ganti `provider` di bawah + DATABASE_URL di prisma.config.ts.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite" // ganti ke "postgresql" untuk produksi
+}
+
+enum PricingMode {
+  MARKUP
+  MARGIN
+}
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  passwordHash String? // nullable untuk akun OAuth (Google)
+  name         String?
+  image        String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  products Product[]
+  accounts Account[]
+  sessions Session[]
+}
+
+model Product {
+  id          String      @id @default(cuid())
+  userId      String
+  nama        String
+  deskripsi   String?
+  unitLabel   String      @default("pcs") // mis. "porsi", "pcs"
+  kategori    String      @default("Kerajinan")
+  batchSize   Int         @default(1) // unit per batch
+  sellingPrice Int        @default(0) // Rupiah
+  pricingMode PricingMode @default(MARGIN)
+  pricingValue Int        @default(4000) // basis points, 4000 = 40.00%
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  materials       MaterialCost[]
+  labor           LaborCost[]
+  overhead        OverheadCost[]
+  businessProfile BusinessProfile?
+  scenarios       Scenario[]
+
+  @@index([userId])
+}
+
+model MaterialCost {
+  id           String @id @default(cuid())
+  productId    String
+  nama         String
+  hargaBeli    Int    @default(0) // Rupiah per pembelian
+  jumlahBeli   Float  @default(1) // kuantitas beli
+  satuanBeli   String @default("pcs")
+  jumlahPakai  Float  @default(1) // kuantitas pakai per batch
+  satuanPakai  String @default("pcs")
+  costPerBatch Int    @default(0) // hasil konversi (Rupiah), dihitung di lib
+  urutan       Int    @default(0)
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+}
+
+model LaborCost {
+  id           String @id @default(cuid())
+  productId    String
+  deskripsi    String
+  biayaPerBatch Int   @default(0) // Rupiah
+  urutan       Int    @default(0)
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+}
+
+model OverheadCost {
+  id            String @id @default(cuid())
+  productId     String
+  nama          String
+  biayaPerBatch Int    @default(0) // Rupiah, sudah teralokasi per batch
+  urutan        Int    @default(0)
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+}
+
+model BusinessProfile {
+  id                  String @id @default(cuid())
+  productId           String @unique
+  fixedCostBulanan    Int    @default(0) // Rupiah
+  targetPenjualanBulanan Int @default(0) // unit/bulan
+  totalInvestasiAwal  Int    @default(0) // Rupiah
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+model Scenario {
+  id               String   @id @default(cuid())
+  productId        String
+  nama             String
+  deltaHargaBahanBp Int     @default(0) // basis points, boleh negatif
+  deltaVolumeBp    Int      @default(0) // basis points, boleh negatif
+  createdAt        DateTime @default(now())
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+}
+
+// ---- Auth.js (NextAuth v5) tabel sesi/akun OAuth ----
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
